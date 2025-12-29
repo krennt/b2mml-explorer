@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProductionSchedule xmlns="http://www.mesa.org/xml/B2MML-V0600">
+  
+  <ID>PS-2025-001</ID>
+  <Description>Example production schedule for B2MML Explorer demo</Description>
+
+  <PublishedDate>2025-03-01T08:00:00Z</PublishedDate>
+
+  <ProductionRequest>
+    <ID>PR-001</ID>
+
+    <ProductionOrder>
+      <ID>PO-001</ID>
+      <Description>mRNA Drug Substance – Batch 001</Description>
+      <Priority>1</Priority>
+
+      <MaterialProduced>
+        <MaterialDefinitionID>MAT-mRNA-DS</MaterialDefinitionID>
+        <Quantity>
+          <QuantityString>10</QuantityString>
+          <UnitOfMeasure>g</UnitOfMeasure>
+        </Quantity>
+      </MaterialProduced>
+
+      <EquipmentRequirement>
+        <EquipmentID>EQ-BIOREACTOR-01</EquipmentID>
+        <EquipmentClass>Bioreactor</EquipmentClass>
+      </EquipmentRequirement>
+
+      <SegmentRequirement>
+        <SegmentID>IVT-Reaction</SegmentID>
+        <Description>In-vitro transcription</Description>
+      </SegmentRequirement>
+    </ProductionOrder>
+
+    <ProductionOrder>
+      <ID>PO-002</ID>
+      <Description>mRNA Drug Substance – Batch 002</Description>
+      <Priority>2</Priority>
+
+      <MaterialProduced>
+        <MaterialDefinitionID>MAT-mRNA-DS</MaterialDefinitionID>
+        <Quantity>
+          <QuantityString>12</QuantityString>
+          <UnitOfMeasure>g</UnitOfMeasure>
+        </Quantity>
+      </MaterialProduced>
+
+      <EquipmentRequirement>
+        <EquipmentID>EQ-BIOREACTOR-02</EquipmentID>
+        <EquipmentClass>Bioreactor</EquipmentClass>
+      </EquipmentRequirement>
+
+      <SegmentRequirement>
+        <SegmentID>IVT-Reaction</SegmentID>
+        <Description>In-vitro transcription</Description>
+      </SegmentRequirement>
+    </ProductionOrder>
+
+  </ProductionRequest>
+
+  <EquipmentDefinition>
+    <Equipment>
+      <ID>EQ-BIOREACTOR-01</ID>
+      <Description>Single-use bioreactor 50L</Description>
+      <EquipmentClass>Bioreactor</EquipmentClass>
+    </Equipment>
+    <Equipment>
+      <ID>EQ-BIOREACTOR-02</ID>
+      <Description>Single-use bioreactor 100L</Description>
+      <EquipmentClass>Bioreactor</EquipmentClass>
+    </Equipment>
+  </EquipmentDefinition>
+
+  <MaterialDefinition>
+    <Material>
+      <ID>MAT-mRNA-DS</ID>
+      <Description>mRNA drug substance</Description>
+      <MaterialClass>DrugSubstance</MaterialClass>
+    </Material>
+    <Material>
+      <ID>MAT-NTP</ID>
+      <Description>Nucleotide triphosphates</Description>
+      <MaterialClass>RawMaterial</MaterialClass>
+    </Material>
+  </MaterialDefinition>
+
+</ProductionSchedule>

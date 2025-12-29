@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MasterRecipe xmlns="http://www.mesa.org/xml/B2MML-V0600">
+
+  <ID>MR-mRNA-DS-001</ID>
+  <Description>Master recipe for mRNA drug substance production</Description>
+  <Version>1.0</Version>
+
+  <Procedure>
+    <ID>PROC-mRNA-DS</ID>
+    <Description>End-to-end mRNA drug substance procedure</Description>
+
+    <UnitProcedure>
+      <ID>UP-IVT</ID>
+      <Description>In-vitro transcription unit procedure</Description>
+
+      <Operation>
+        <ID>OP-Prepare-IVT</ID>
+        <Description>Prepare IVT reaction mixture</Description>
+
+        <MaterialRequirement>
+          <MaterialDefinitionID>MAT-NTP</MaterialDefinitionID>
+          <Quantity>
+            <QuantityString>50</QuantityString>
+            <UnitOfMeasure>mM</UnitOfMeasure>
+          </Quantity>
+        </MaterialRequirement>
+
+        <MaterialRequirement>
+          <MaterialDefinitionID>MAT-Template-DNA</MaterialDefinitionID>
+          <Quantity>
+            <QuantityString>5</QuantityString>
+            <UnitOfMeasure>ug</UnitOfMeasure>
+          </Quantity>
+        </MaterialRequirement>
+
+        <EquipmentRequirement>
+          <EquipmentClass>MixingVessel</EquipmentClass>
+        </EquipmentRequirement>
+      </Operation>
+
+      <Operation>
+        <ID>OP-IVT-Reaction</ID>
+        <Description>Execute IVT reaction</Description>
+
+        <Parameter>
+          <ID>Temperature</ID>
+          <Value>
+            <ValueString>37</ValueString>
+            <UnitOfMeasure>C</UnitOfMeasure>
+          </Value>
+        </Parameter>
+
+        <Parameter>
+          <ID>Duration</ID>
+          <Value>
+            <ValueString>120</ValueString>
+            <UnitOfMeasure>min</UnitOfMeasure>
+          </Value>
+        </Parameter>
+
+        <MaterialProduced>
+          <MaterialDefinitionID>MAT-mRNA-DS</MaterialDefinitionID>
+          <Quantity>
+            <QuantityString>10</QuantityString>
+            <UnitOfMeasure>g</UnitOfMeasure>
+          </Quantity>
+        </MaterialProduced>
+
+        <EquipmentRequirement>
+          <EquipmentClass>Bioreactor</EquipmentClass>
+        </EquipmentRequirement>
+      </Operation>
+
+    </UnitProcedure>
+
+    <UnitProcedure>
+      <ID>UP-Purification</ID>
+      <Description>Purification and concentration</Description>
+
+      <Operation>
+        <ID>OP-Chromatography</ID>
+        <Description>Affinity chromatography purification</Description>
+
+        <EquipmentRequirement>
+          <EquipmentClass>ChromatographySkid</EquipmentClass>
+        </EquipmentRequirement>
+
+        <MaterialProduced>
+          <MaterialDefinitionID>MAT-mRNA-DS-Purified</MaterialDefinitionID>
+          <Quantity>
+            <QuantityString>8</QuantityString>
+            <UnitOfMeasure>g</UnitOfMeasure>
+          </Quantity>
+        </MaterialProduced>
+      </Operation>
+
+      <Operation>
+        <ID>OP-UFDF</ID>
+        <Description>Ultrafiltration / diafiltration</Description>
+
+        <Parameter>
+          <ID>TargetConcentration</ID>
+          <Value>
+            <ValueString>2</ValueString>
+            <UnitOfMeasure>mg/mL</UnitOfMeasure>
+          </Value>
+        </Parameter>
+
+        <EquipmentRequirement>
+          <EquipmentClass>UFDF-System</EquipmentClass>
+        </EquipmentRequirement>
+      </Operation>
+
+    </UnitProcedure>
+
+  </Procedure>
+
+  <EquipmentDefinition>
+    <Equipment>
+      <ID>EQ-MIX-01</ID>
+      <Description>Single-use mixing vessel</Description>
+      <EquipmentClass>MixingVessel</EquipmentClass>
+    </Equipment>
+
+    <Equipment>
+      <ID>EQ-BIO-01</ID>
+      <Description>Single-use bioreactor</Description>
+      <EquipmentClass>Bioreactor</EquipmentClass>
+    </Equipment>
+
+    <Equipment>
+      <ID>EQ-CHROM-01</ID>
+      <Description>Chromatography skid</Description>
+      <EquipmentClass>ChromatographySkid</EquipmentClass>
+    </Equipment>
+
+    <Equipment>
+      <ID>EQ-UFDF-01</ID>
+      <Description>UF/DF system</Description>
+      <EquipmentClass>UFDF-System</EquipmentClass>
+    </Equipment>
+  </EquipmentDefinition>
+
+  <MaterialDefinition>
+    <Material>
+      <ID>MAT-NTP</ID>
+      <Description>Nucleotide triphosphates</Description>
+      <MaterialClass>RawMaterial</MaterialClass>
+    </Material>
+
+    <Material>
+      <ID>MAT-Template-DNA</ID>
+      <Description>DNA template</Description>
+      <MaterialClass>RawMaterial</MaterialClass>
+    </Material>
+
+    <Material>
+      <ID>MAT-mRNA-DS</ID>
+      <Description>Crude mRNA drug substance</Description>
+      <MaterialClass>Intermediate</MaterialClass>
+    </Material>
+
+    <Material>
+      <ID>MAT-mRNA-DS-Purified</ID>
+      <Description>Purified mRNA drug substance</Description>
+      <MaterialClass>DrugSubstance</MaterialClass>
+    </Material>
+  </MaterialDefinition>
+
+</MasterRecipe>

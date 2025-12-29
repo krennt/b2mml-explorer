@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MasterRecipe
+    xmlns="http://www.mesa.org/xml/BatchML-V0600"
+    xmlns:sb="http://www.siemens.com/SimaticBatchExtensions"
+>
+
+    <!-- Basic recipe header -->
+    <ID>INFANT_FORMULA_MIXING</ID>
+    <Description>Master recipe for preparing infant formula in a mixing pitcher</Description>
+    <Version>2.0</Version>
+    <RecipeType>Master</RecipeType>
+    <RecipeStatus>Approved</RecipeStatus>
+
+    <!-- ========================================================= -->
+    <!-- 1. Batch sizing & product constants                       -->
+    <!-- ========================================================= -->
+
+    <!-- External batch size (what the control recipe sets) -->
+    <Parameter>
+        <ID>BottleCount</ID>
+        <Description>Number of bottles in batch</Description>
+        <Value>
+            <DataType>integer</DataType>
+            <ValueString>4</ValueString>
+        </Value>
+    </Parameter>
+
+    <Parameter>
+        <ID>BottleVolume_oz</ID>
+        <Description>Nominal fill volume per bottle</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>fl_oz</UnitOfMeasure>
+            <ValueString>3.0</ValueString>
+        </Value>
+    </Parameter>
+
+    <!-- Product constants (from label / characterization) -->
+    <Parameter>
+        <ID>ScoopWeight_g</ID>
+        <Description>Powder weight per scoop (for internal displacement model only)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>g</UnitOfMeasure>
+            <ValueString>8.6</ValueString>
+        </Value>
+    </Parameter>
+
+    <Parameter>
+        <ID>ScoopVolumeIncrement_oz</ID>
+        <Description>Final volume increase per scoop (powder displacement)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>fl_oz</UnitOfMeasure>
+            <ValueString>0.2</ValueString>
+        </Value>
+    </Parameter>
+
+    <Parameter>
+        <ID>mL_per_fl_oz</ID>
+        <Description>Unit conversion factor (US fl oz → mL)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>mL_per_fl_oz</UnitOfMeasure>
+            <ValueString>29.5735</ValueString>
+        </Value>
+    </Parameter>
+
+    <!-- ========================================================= -->
+    <!-- 2. Target quality attribute: concentration (CQA)          -->
+    <!-- ========================================================= -->
+
+    <!-- This is the *target* powder concentration in g / fl oz final.
+         In manufacturing terms: a CQA / recipe parameter for composition. -->
+    <Parameter>
+        <ID>TargetPowderConc_g_per_oz</ID>
+        <Description>Target powder concentration (CQA, g powder per fl oz final)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>g_per_fl_oz</UnitOfMeasure>
+            <!-- 8.6 g per 2 fl oz water ≈ 4.3 g/oz; using this as target -->
+            <ValueString>4.3</ValueString>
+        </Value>
+    </Parameter>
+
+    <!-- ========================================================= -->
+    <!-- 3. Derived quantities via weight-based model              -->
+    <!-- ========================================================= -->
+
+    <!-- FinalVolume_oz = BottleCount * BottleVolume_oz -->
+    <Parameter>
+        <ID>FinalVolume_oz</ID>
+        <Description>Total target final formula volume</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>fl_oz</UnitOfMeasure>
+            <sb:Operation>
+                <sb:Operator>Multiplication</sb:Operator>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>BottleCount</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>BottleVolume_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+            </sb:Operation>
+        </Value>
+    </Parameter>
+
+    <!-- PowderWeight_g = FinalVolume_oz * TargetPowderConc_g_per_oz -->
+    <Parameter>
+        <ID>PowderWeight_g</ID>
+        <Description>Powder mass to weigh (primary specification)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>g</UnitOfMeasure>
+            <sb:Operation>
+                <sb:Operator>Multiplication</sb:Operator>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>FinalVolume_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>TargetPowderConc_g_per_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+            </sb:Operation>
+        </Value>
+    </Parameter>
+
+    <!-- ScoopsEquivalent = PowderWeight_g / ScoopWeight_g -->
+    <Parameter>
+        <ID>ScoopsEquivalent</ID>
+        <Description>Equivalent scoop count (used only for displacement / sanity check)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <sb:Operation>
+                <sb:Operator>Division</sb:Operator>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>PowderWeight_g</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>ScoopWeight_g</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+            </sb:Operation>
+        </Value>
+    </Parameter>
+
+    <!-- DisplacedVolume_oz = ScoopsEquivalent * ScoopVolumeIncrement_oz -->
+    <Parameter>
+        <ID>DisplacedVolume_oz</ID>
+        <Description>Volume occupied by powder (displacement)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>fl_oz</UnitOfMeasure>
+            <sb:Operation>
+                <sb:Operator>Multiplication</sb:Operator>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>ScoopsEquivalent</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>ScoopVolumeIncrement_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+            </sb:Operation>
+        </Value>
+    </Parameter>
+
+    <!-- WaterVolume_oz = FinalVolume_oz - DisplacedVolume_oz -->
+    <Parameter>
+        <ID>WaterVolume_oz</ID>
+        <Description>Water volume to charge to pitcher</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>fl_oz</UnitOfMeasure>
+            <sb:Operation>
+                <sb:Operator>Subtraction</sb:Operator>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>FinalVolume_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>DisplacedVolume_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+            </sb:Operation>
+        </Value>
+    </Parameter>
+
+    <!-- WaterVolume_mL = WaterVolume_oz * mL_per_fl_oz -->
+    <Parameter>
+        <ID>WaterVolume_mL</ID>
+        <Description>Water volume to charge (metric)</Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>mL</UnitOfMeasure>
+            <sb:Operation>
+                <sb:Operator>Multiplication</sb:Operator>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>WaterVolume_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>mL_per_fl_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+            </sb:Operation>
+        </Value>
+    </Parameter>
+
+    <!-- ========================================================= -->
+    <!-- 4. Calculated quality attribute: achieved concentration   -->
+    <!-- ========================================================= -->
+
+    <!-- PowderConc_g_per_oz = PowderWeight_g / FinalVolume_oz -->
+    <Parameter>
+        <ID>PowderConc_g_per_oz</ID>
+        <Description>
+            Achieved powder concentration (CQA) in g per fl oz final; used for verification.
+        </Description>
+        <Value>
+            <DataType>float</DataType>
+            <UnitOfMeasure>g_per_fl_oz</UnitOfMeasure>
+            <sb:Operation>
+                <sb:Operator>Division</sb:Operator>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>PowderWeight_g</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+                <sb:Operand>
+                    <sb:RecipeParameter>
+                        <sb:ParameterID>FinalVolume_oz</sb:ParameterID>
+                    </sb:RecipeParameter>
+                </sb:Operand>
+            </sb:Operation>
+        </Value>
+    </Parameter>
+
+    <!-- ========================================================= -->
+    <!-- 5. Recipe element + procedure logic                       -->
+    <!-- ========================================================= -->
+
+    <RecipeElement>
+        <ID>INFANT_FORMULA_PROCEDURE</ID>
+        <Description>Prepare formula in pitcher</Description>
+        <EquipmentProceduralElementType>UnitProcedure</EquipmentProceduralElementType>
+
+        <!-- Key parameters surfaced at this level -->
+        <ParameterID>BottleCount</ParameterID>
+        <ParameterID>BottleVolume_oz</ParameterID>
+        <ParameterID>FinalVolume_oz</ParameterID>
+        <ParameterID>PowderWeight_g</ParameterID>
+        <ParameterID>WaterVolume_oz</ParameterID>
+        <ParameterID>PowderConc_g_per_oz</ParameterID>
+    </RecipeElement>
+
+    <ProcedureLogic>
+        <Step>
+            <ID>STEP_ADD_WATER</ID>
+            <Description>
+                Charge {WaterVolume_oz} fl oz (≈ {WaterVolume_mL} mL) of water to pitcher.
+            </Description>
+            <RecipeElementID>INFANT_FORMULA_PROCEDURE</RecipeElementID>
+        </Step>
+
+        <Step>
+            <ID>STEP_ADD_POWDER</ID>
+            <Description>
+                Weigh {PowderWeight_g} g of formula powder and add to pitcher.
+            </Description>
+            <RecipeElementID>INFANT_FORMULA_PROCEDURE</RecipeElementID>
+        </Step>
+
+        <Step>
+            <ID>STEP_MIX</ID>
+            <Description>
+                Mix until solution is uniform and free of visible clumps.
+            </Description>
+            <RecipeElementID>INFANT_FORMULA_PROCEDURE</RecipeElementID>
+        </Step>
+
+        <Step>
+            <ID>STEP_FILL_BOTTLES</ID>
+            <Description>
+                Fill {BottleCount} bottles to {BottleVolume_oz} fl oz each
+                (target total {FinalVolume_oz} fl oz; check achieved conc {PowderConc_g_per_oz} g/fl oz).
+            </Description>
+            <RecipeElementID>INFANT_FORMULA_PROCEDURE</RecipeElementID>
+        </Step>
+
+        <!-- Linear SFC -->
+        <Transition>
+            <FromStepID>STEP_ADD_WATER</FromStepID>
+            <ToStepID>STEP_ADD_POWDER</ToStepID>
+        </Transition>
+        <Transition>
+            <FromStepID>STEP_ADD_POWDER</FromStepID>
+            <ToStepID>STEP_MIX</ToStepID>
+        </Transition>
+        <Transition>
+            <FromStepID>STEP_MIX</FromStepID>
+            <ToStepID>STEP_FILL_BOTTLES</ToStepID>
+        </Transition>
+    </ProcedureLogic>
+
+</MasterRecipe>
